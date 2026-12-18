@@ -1,0 +1,20 @@
+Keybridge for Mac includes these open-source components, unmodified. Their licenses apply to them.
+
+Beat Link 8.0.0, Crate Digger 0.2.1, Electro 0.1.4 (Copyright (c) Deep Symmetry, LLC)
+  Eclipse Public License 2.0 / 1.0. Source: https://github.com/Deep-Symmetry/beat-link
+  https://www.eclipse.org/legal/epl-2.0/
+CoreMIDI4J 1.6 (Copyright (c) Derek Cook, James Elliott and contributors)
+  Eclipse Public License 1.0. Source: https://github.com/DerekCook/CoreMidi4J
+Remote Tea ONC/RPC 1.1.4
+  GNU Library General Public License 2.0. Source: https://sourceforge.net/projects/remotetea/
+  The library is included as a separate, unmodified jar inside Keybridge.app/Contents/app and can be replaced.
+Kaitai Struct Java runtime 0.10: MIT License. https://github.com/kaitai-io/kaitai_struct_java_runtime
+SQLite JDBC 3.49.0.0: Apache License 2.0. https://github.com/xerial/sqlite-jdbc
+Apache Commons Math 3.6.1: Apache License 2.0. https://commons.apache.org/proper/commons-math/
+API Guardian 1.1.2: Apache License 2.0. https://github.com/apiguardian-team/apiguardian
+SLF4J 1.7.36 (api, nop): MIT License. https://www.slf4j.org
+Eclipse Temurin Java runtime 21 (inside Keybridge.app/Contents/runtime)
+  GNU General Public License 2.0 with the Classpath Exception. https://adoptium.net
+
+Keybridge.bltx is a trigger for Beat Link Trigger (Deep Symmetry, Eclipse Public License 2.0),
+which you download separately from https://github.com/Deep-Symmetry/beat-link-trigger

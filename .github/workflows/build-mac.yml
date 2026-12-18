@@ -1,0 +1,52 @@
+name: Build Mac app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-15-intel   # the Mac type that reliably gets a machine (see shitbox-mac); runs on Apple Silicon via Rosetta
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the build number is the commit count
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build the app
+        run: |
+          V="1.0.$(git rev-list --count HEAD)"
+          mvn -B -q package -Drevision="$V"
+          cp target/keybridge.jar target/app/
+          jpackage --type app-image --name Keybridge --app-version "$V" \
+            --input target/app --main-jar keybridge.jar --main-class net.jackysheitan.keybridge.Main \
+            --mac-package-identifier net.jackysheitan.keybridge \
+            --java-options "-Dapple.awt.application.appearance=system" --dest build
+          P=build/Keybridge.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string 'Keybridge listens to the CDJs on the DJ network to read the key of the track that is playing.'" "$P"
+          codesign --force --deep -s - build/Keybridge.app
+          echo "$V" > version.txt
+
+      - name: Self-test (key reading, values, MIDI, network listener)
+        run: |
+          build/Keybridge.app/Contents/MacOS/Keybridge --selftest | tee selftest.txt
+          grep -q "SELFTEST OK" selftest.txt
+          python3 blt/make.py && git diff --exit-code blt/Keybridge.bltx   # the trigger file matches its sources
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp LICENSE THIRD-PARTY.txt blt/Keybridge.bltx build/
+          tar -czf dist/Keybridge-mac.tar.gz -C build Keybridge.app LICENSE THIRD-PARTY.txt Keybridge.bltx
+          cp version.txt dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Keybridge-mac
+          path: dist/
