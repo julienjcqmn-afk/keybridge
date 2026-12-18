@@ -24,8 +24,8 @@
                     (when-let [[_ note acc more] (re-matches #"([A-Ga-g])([#b♯♭]?)\s*(.*)" s)]
                       (when-let [root (notes (clojure.string/upper-case (str note ({"♯" "#" "♭" "b"} acc acc))))]
                         (let [more (clojure.string/trim more)]
-                          (cond (re-matches #"(?i)m|min|minor" more) {:root root :minor true}
-                                (re-matches #"(?i)|maj|major" more)  {:root root :minor false})))))))
+                          (cond (re-matches #"m|(?i:min|minor)" more) {:root root :minor true}   ; "m" minor, "M" major
+                                (re-matches #"|M|(?i:maj|major)" more) {:root root :minor false})))))))
       value   (fn [cfg k]
                 (let [i (mod (- (:root k) (:first-note cfg)) 12)
                       steps (:key-steps cfg)]

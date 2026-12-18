@@ -38,8 +38,8 @@ public final class Keys {
 
     private static final Pattern CAMELOT_LABEL = Pattern.compile("(?i)(\\d{1,2})\\s*([AB])");
     private static final Pattern CLASSIC_LABEL = Pattern.compile("([A-Ga-g])([#b♯♭]?)\\s*(.*)");
-    private static final Pattern MINOR_WORD = Pattern.compile("(?i)m|min|minor");
-    private static final Pattern MAJOR_WORD = Pattern.compile("(?i)|maj|major");
+    private static final Pattern MINOR_WORD = Pattern.compile("m|(?i:min|minor)");  // "m" is minor, "M" is major
+    private static final Pattern MAJOR_WORD = Pattern.compile("|M|(?i:maj|major)");
 
     /**
      * Reads a rekordbox key label: "Classic" (Am, F#m, Db, Bbm) or "Alphanumeric" (8A, 12B).

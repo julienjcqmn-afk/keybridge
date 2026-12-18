@@ -278,6 +278,7 @@ public final class Main {
     }
 
     boolean sendCc(int cc, int value) {
+        if (receiver == null && output.getSelectedIndex() >= 0) openOutput();  // the port came back (cable, Ableton restart)
         if (receiver == null) {
             sent.setText("Choose a MIDI output first (for Ableton: IAC Driver Bus 1)");
             return false;
@@ -286,7 +287,8 @@ public final class Main {
             receiver.send(new ShortMessage(ShortMessage.CONTROL_CHANGE, num(channel) - 1, cc, value), -1);
             return true;
         } catch (Exception e) {
-            sent.setText("Sending failed: " + e.getMessage());
+            closeOutput();  // reopened on the next try
+            sent.setText("Sending failed (trying again): " + e.getMessage());
             return false;
         }
     }
@@ -316,24 +318,19 @@ public final class Main {
 
     void startNetwork() {
         Thread t = new Thread(() -> {
-            try {
-                DeviceFinder.getInstance().start();
-            } catch (Exception e) {
-                networkProblem = "Can't listen on the network: " + e.getMessage();
-                return;
-            }
-            while (true) {
+            while (true) {  // keeps trying, so a cable or Wi-Fi change during a set doesn't need a restart
                 try {
+                    DeviceFinder finder = DeviceFinder.getInstance();
+                    if (!finder.isRunning()) finder.start();
                     VirtualCdj v = VirtualCdj.getInstance();
-                    if (!v.isRunning() && !DeviceFinder.getInstance().getCurrentDevices().isEmpty()) {
-                        if (v.start()) {
-                            MetadataFinder.getInstance().start();
-                            CrateDigger.getInstance().start();
-                            networkProblem = null;
-                        }
+                    if (!v.isRunning() && !finder.getCurrentDevices().isEmpty()) v.start();
+                    if (v.isRunning()) {
+                        if (!MetadataFinder.getInstance().isRunning()) MetadataFinder.getInstance().start();
+                        if (!CrateDigger.getInstance().isRunning()) CrateDigger.getInstance().start();
                     }
+                    networkProblem = null;
                 } catch (Exception e) {
-                    networkProblem = "Problem talking to the CDJs: " + e.getMessage();
+                    networkProblem = "Problem talking to the CDJs (trying again): " + e.getMessage();
                 }
                 try {
                     Thread.sleep(2000);
@@ -371,6 +368,7 @@ public final class Main {
         TrackMetadata md = p > 0 && MetadataFinder.getInstance().isRunning() ? MetadataFinder.getInstance().getLatestMetadataFor(p) : null;
         String who = p > 0 ? "Player " + p + (follow.getSelectedIndex() == 0 ? " (master)" : "") : "No master player";
         if (md == null) {
+            lastSentKey = null;  // the next key is sent even when it equals the one before
             bigKey.setText("–");
             keyName.setText(p > 0 ? "No track info yet" : "Waiting for a master player");
             track.setText(who);
@@ -382,6 +380,7 @@ public final class Main {
         String artist = md.getArtist() != null ? md.getArtist().label : "";
         track.setText(who + " · " + title + (artist.isEmpty() ? "" : " — " + artist));
         if (k == null) {
+            lastSentKey = null;
             bigKey.setText("?");
             keyName.setText(label.isEmpty() ? "This track has no key (analyse it in rekordbox)" : "Unknown key: " + label);
             return;

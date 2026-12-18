@@ -30,6 +30,8 @@ final class SelfTest {
         check("Abm", p("Abm"), "1A Ab minor");
         check("E major", p("E major"), "12B E major");
         check("C min", p("C min"), "5A C minor");
+        check("CM", p("CM"), "8B C major");
+        check("Dm", p("Dm"), "7A D minor");
         check("G♯m", p("G♯m"), "1A Ab minor");
         // rekordbox "Alphanumeric" (Camelot)
         check("8A", p("8A"), "8A A minor");
