@@ -3,7 +3,7 @@
 (swap! locals merge
        {:key-cc      20     ; CC that carries the key (root note)
         :scale-cc    21     ; CC that carries the scale
-        :key-values  :direct ; :direct = 0-11, one number per key; :spread = spread over 0-127 (for a parameter mapped in Ableton)
+        :key-values  :spread ; :spread = the 12 keys spread over 0-127 (Auto-Tune reads a CC like a knob); :direct = 0-11
         :key-steps   12     ; with :spread: how many keys the plug-in's list has
         :first-note  0      ; the key that gets value 0: 0 = C, 1 = C#, … 9 = A, 11 = B
         :major-value 0      ; value on the scale CC for major

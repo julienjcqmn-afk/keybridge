@@ -60,6 +60,7 @@ public final class Main {
     final JComboBox<String> firstNote = new JComboBox<>(Keys.NAMES);
     final JSpinner majorValue = spinner(0, 0, 127);
     final JSpinner minorValue = spinner(1, 0, 127);
+    final JSpinner tryValue = spinner(64, 0, 127);
 
     final JLabel bigKey = new JLabel("–", SwingConstants.CENTER);
     final JLabel keyName = new JLabel("Waiting for a track", SwingConstants.CENTER);
@@ -135,6 +136,19 @@ public final class Main {
         JButton learnScale = new JButton("Send scale CC only");
         learnScale.setToolTipText("For MIDI learn: sends only the scale CC");
         learnScale.addActionListener(e -> learn(false));
+        JButton tryKey = new JButton("→ key CC");
+        tryKey.addActionListener(e -> { if (sendCc(num(keyCc), num(tryValue))) sent.setText("Sent CC " + num(keyCc) + " = " + num(tryValue) + " (test)"); });
+        JButton tryScale = new JButton("→ scale CC");
+        tryScale.addActionListener(e -> { if (sendCc(num(scaleCc), num(tryValue))) sent.setText("Sent CC " + num(scaleCc) + " = " + num(tryValue) + " (test)"); });
+        JPanel tryRow = new JPanel(new BorderLayout(6, 0));
+        tryRow.add(tryValue, BorderLayout.CENTER);
+        JPanel tryButtons = new JPanel(new java.awt.GridLayout(1, 2, 6, 0));
+        tryButtons.add(tryKey);
+        tryButtons.add(tryScale);
+        tryRow.add(tryButtons, BorderLayout.EAST);
+        tryRow.setToolTipText("Send any value, to find which value selects which key or scale in the plug-in");
+        addRow(form, row, "Try a value", tryRow);
+
         JPanel buttons = new JPanel();
         buttons.add(sendNow);
         buttons.add(learnKey);
@@ -190,7 +204,7 @@ public final class Main {
         channel.setValue(PREFS.getInt("channel", 1));
         keyCc.setValue(PREFS.getInt("keyCc", 20));
         scaleCc.setValue(PREFS.getInt("scaleCc", 21));
-        keyMode.setSelectedIndex(PREFS.getInt("keyMode", 0) == 1 ? 1 : 0);
+        keyMode.setSelectedIndex(PREFS.getInt("keyMode", 1) == 1 ? 1 : 0);  // Auto-Tune reads a CC like a knob over 0-127
         keySteps.setValue(PREFS.getInt("keySteps", 12));
         firstNote.setSelectedIndex(Math.floorMod(PREFS.getInt("firstNote", 0), 12));
         majorValue.setValue(PREFS.getInt("majorValue", 0));
